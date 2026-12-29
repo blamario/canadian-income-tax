@@ -34,11 +34,9 @@ import Network.HTTP.Types.Status (statusCode, ok200, internalServerError500,
 import Network.Wai.Middleware.RequestLogger
 import Network.Wai.Middleware.Static
 import Network.Wai.Parse (FileInfo (..))
-import System.Directory (removeDirectoryRecursive)
 import System.FilePath.Posix ((</>))
 import System.Log.FastLogger (LogType'(LogFile), FileLogSpec(FileLogSpec), toLogStr, withTimedFastLogger)
 import System.Log.FastLogger.Date (newTimeCache, simpleTimeFormat)
-import System.Posix.Temp (mkdtemp)
 import Text.FDF (FDF)
 import Text.FDF qualified as FDF (mapWithKey, parse)
 import Text.FDF.PDF (PDF(form), fillPDF, parsePDF, serializePDF)
@@ -120,7 +118,6 @@ main = do
           allPdfs :: [(FormKey, (String, Either String PDF))]
           allPdfFiles = Map.toList (Map.fromList pdfFiles <> emptyForms)
           Compose (Compose allPdfs) = parsePDF . Lazy.toStrict <$> Compose (Compose allPdfFiles)
-      dir <- liftIO $ mkdtemp "tax"
       case do pdfs <- first ((,) unsupportedMediaType415 . traceShowId)
                       $ traverse (\(k, (_, v))-> bimap (<> (" in " <> show k)) ((,) k) v) allPdfs
               let Compose fdfs = form <$> Compose pdfs
@@ -166,7 +163,6 @@ main = do
                  setHeader "Content-Type" "application/zip"
                  setHeader "X-Tax-Messages" msgsJson
                  raw (fromArchive pdfArchive)
-      liftIO $ removeDirectoryRecursive dir
    middleware $ staticPolicy (noDots >-> addBase "web/client/build")
 
 fromUTF8 :: ByteString -> String
