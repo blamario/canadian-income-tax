@@ -38,6 +38,13 @@ import Tax.Canada.FormKey (FormKey)
 import Tax.Canada.FormKey qualified as FormKey
 import Tax.Canada.Shared (messageText)
 
+-- | A parsed input form file: an FDF document, or a PDF document with an AcroForm.
+data InputForm = FdfInput FDF | PdfInput PDF
+
+toFDF :: InputForm -> FDF
+toFDF (FdfInput fdf) = fdf
+toFDF (PdfInput pdf) = form pdf
+
 main :: IO ()
 main = OptsAp.execParser (OptsAp.info optionsParser
                           $ OptsAp.progDesc "Update all calculated fields in a Canadian T1 tax form")
@@ -121,17 +128,17 @@ process Options{province, t1InputPath, t4InputPaths, p428InputPath, p479InputPat
        emptyFiles = completePath <$> Map.delete FormKey.Provincial479 (formFileNames province)
        completePath baseName = combine dataDir $ combine "pdf" $ Text.unpack baseName <> "-fill-25e.pdf"
    inputs <- traverse (traverse readFDF) allFiles :: IO [(FormKey, (Bool, Lazy.ByteString))]
-   let parsedInputs :: Either String [(FormKey, Either FDF PDF)]
+   let parsedInputs :: Either String [(FormKey, InputForm)]
        parsedInputs = traverse (traverse parseInput) inputs
-       parseInput :: (Bool, Lazy.ByteString) -> Either String (Either FDF PDF)
-       parseInput (False, bytes) = Left <$> parse (Lazy.toStrict bytes)
-       parseInput (True, bytes) = Right <$> parsePDF (Lazy.toStrict bytes)
+       parseInput :: (Bool, Lazy.ByteString) -> Either String InputForm
+       parseInput (False, bytes) = FdfInput <$> parse (Lazy.toStrict bytes)
+       parseInput (True, bytes) = PdfInput <$> parsePDF (Lazy.toStrict bytes)
        writeFrom :: FormKey -> FDF -> IO ()
        writeFrom key form = do
           let Just inputPath = List.lookup key allFiles
               outputBytes = case List.lookup key <$> parsedInputs
-                of Right (Just Left{}) -> serialize form
-                   Right (Just (Right pdf)) -> either error serializePDF $ fillPDF form pdf
+                of Right (Just FdfInput{}) -> serialize form
+                   Right (Just (PdfInput pdf)) -> either error serializePDF $ fillPDF form pdf
                    _ -> error ("Can't find parsed form with key " <> show key)
           if outputPath == "-"
              then ByteString.putStr outputBytes
@@ -141,7 +148,7 @@ process Options{province, t1InputPath, t4InputPaths, p428InputPath, p479InputPat
                    then ByteString.writeFile (replaceDirectory inputPath outputPath) outputBytes
                    else ByteString.writeFile outputPath outputBytes
        fdfs :: Either String [(FormKey, FDF)]
-       Compose (Compose fdfs) = either id form <$> Compose (Compose parsedInputs)
+       Compose (Compose fdfs) = toFDF <$> Compose (Compose parsedInputs)
    case do (inputFDFs, ioFDFs) <- List.partition ((FormKey.T4 ==) . fst) <$> fdfs
            inputForms <- Federal.loadInputForms inputFDFs
            let formKeys = if keepIrrelevantForms then allFormKeys else relevantFormKeys
