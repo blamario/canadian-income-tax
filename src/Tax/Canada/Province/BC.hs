@@ -13,7 +13,7 @@
 {-# LANGUAGE TypeOperators #-}
 {-# LANGUAGE UndecidableInstances #-}
 
-module Tax.Canada.Province.BC (Returns(..), BC428, bc428Fields, bc479Fields, formFileNames,
+module Tax.Canada.Province.BC (Returns(..), BC428, bc428Fields, bc428Labels, bc479Fields, bc479Labels, formFileNames,
                                fixBC428, fixBC479, fixReturns, returnFields, t1Fields) where
 
 import Control.Applicative ((<|>))
@@ -40,10 +40,12 @@ import Tax.Canada.Province.BC.BC428.Types qualified as BC.Page2 (Page2(..))
 import Tax.Canada.Province.BC.BC428.Types (BC428 (BC428))
 import Tax.Canada.Province.BC.BC428.Fix (fixBC428)
 import Tax.Canada.Province.BC.BC428.FieldNames (bc428Fields)
+import Tax.Canada.Province.BC.BC428.FieldLabels (bc428Labels)
 import Tax.Canada.Province.BC.BC479.Types qualified as BCC
 import Tax.Canada.Province.BC.BC479.Types (BC479)
 import Tax.Canada.Province.BC.BC479.Fix (fixBC479)
 import Tax.Canada.Province.BC.BC479.FieldNames (bc479Fields)
+import Tax.Canada.Province.BC.BC479.FieldLabels (bc479Labels)
 
 import Tax.Canada.Shared(MedicalExpenses(..), BaseCredit(..))
 import Tax.FDF (FieldConst, within)

@@ -14,7 +14,7 @@
 {-# LANGUAGE UndecidableInstances #-}
 
 module Tax.Canada.Province.ON (Returns(..), ON428, ON479, formFileNames, fixON428, fixON479, fixReturns,
-                               returnFields, t1Fields, on428Fields, on479Fields) where
+                               returnFields, t1Fields, on428Fields, on428Labels, on479Fields, on479Labels) where
 
 import Data.CAProvinceCodes (Code(ON))
 import Data.Map (Map, fromList)
@@ -39,9 +39,11 @@ import Tax.Canada.Province.ON.ON428.Types qualified as ON.Page2 (Page2(..))
 import Tax.Canada.Province.ON.ON428.Types (ON428 (ON428))
 import Tax.Canada.Province.ON.ON428.Fix (fixON428)
 import Tax.Canada.Province.ON.ON428.FieldNames (on428Fields)
+import Tax.Canada.Province.ON.ON428.FieldLabels (on428Labels)
 import Tax.Canada.Province.ON.ON479.Types (ON479 (page2), Page2(line23_credits))
 import Tax.Canada.Province.ON.ON479.Fix (fixON479)
 import Tax.Canada.Province.ON.ON479.FieldNames (on479Fields)
+import Tax.Canada.Province.ON.ON479.FieldLabels (on479Labels)
 
 import Tax.Canada.Shared(MedicalExpenses(..), BaseCredit(..))
 import Tax.FDF (FieldConst, within)

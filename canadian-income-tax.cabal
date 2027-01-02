@@ -59,6 +59,15 @@ library
 
     other-modules:
         Tax.Canada.T1.Types
+        Tax.Canada.T1.FieldLabels.AB
+        Tax.Canada.T1.FieldLabels.BC
+        Tax.Canada.T1.FieldLabels.NB
+        Tax.Canada.T1.FieldLabels.NL
+        Tax.Canada.T1.FieldLabels.NT
+        Tax.Canada.T1.FieldLabels.NU
+        Tax.Canada.T1.FieldLabels.ON
+        Tax.Canada.T1.FieldLabels.QC
+        Tax.Canada.T1.FieldLabels.YT
         Tax.Canada.T1.FieldNames.AB
         Tax.Canada.T1.FieldNames.BC
         Tax.Canada.T1.FieldNames.NB
@@ -70,21 +79,32 @@ library
         Tax.Canada.T1.FieldNames.QC
         Tax.Canada.T1.FieldNames.YT
         Tax.Canada.T1.Fix
+        Tax.Canada.Federal.Schedule6.FieldLabels
+        Tax.Canada.Federal.Schedule7.FieldLabels
+        Tax.Canada.Federal.Schedule8.FieldLabels
+        Tax.Canada.Federal.Schedule9.FieldLabels
+        Tax.Canada.Federal.Schedule11.FieldLabels
+        Tax.Canada.Province.AB.AB428.FieldLabels
         Tax.Canada.Province.AB.AB428.Types
         Tax.Canada.Province.AB.AB428.FieldNames
         Tax.Canada.Province.AB.AB428.Fix
+        Tax.Canada.Province.BC.BC428.FieldLabels
         Tax.Canada.Province.BC.BC428.Types
         Tax.Canada.Province.BC.BC428.FieldNames
         Tax.Canada.Province.BC.BC428.Fix
+        Tax.Canada.Province.BC.BC479.FieldLabels
         Tax.Canada.Province.BC.BC479.Types
         Tax.Canada.Province.BC.BC479.FieldNames
         Tax.Canada.Province.BC.BC479.Fix
+        Tax.Canada.Province.MB.MB428.FieldLabels
         Tax.Canada.Province.MB.MB428.Types
         Tax.Canada.Province.MB.MB428.FieldNames
         Tax.Canada.Province.MB.MB428.Fix
+        Tax.Canada.Province.ON.ON428.FieldLabels
         Tax.Canada.Province.ON.ON428.Types
         Tax.Canada.Province.ON.ON428.FieldNames
         Tax.Canada.Province.ON.ON428.Fix
+        Tax.Canada.Province.ON.ON479.FieldLabels
         Tax.Canada.Province.ON.ON479.Types
         Tax.Canada.Province.ON.ON479.FieldNames
         Tax.Canada.Province.ON.ON479.Fix
@@ -118,6 +138,17 @@ executable complete-canadian-taxes
         forms-data-format, canadian-income-tax
     other-modules:    Paths_canadian_income_tax
     autogen-modules:  Paths_canadian_income_tax
+    hs-source-dirs:   app
+
+executable generate-field-labels
+    import: stanzas
+    main-is:          GenerateFieldLabels.hs
+    other-modules:    PrintLabels
+    build-depends:
+        base == 4.*, text, bytestring, filepath,
+        rank2classes, template-haskell == 2.*,
+        ca-province-codes,
+        forms-data-format, canadian-income-tax
     hs-source-dirs:   app
 
 executable serve-canadian-taxes
@@ -166,8 +197,10 @@ test-suite             regression
                          forms-data-format,
                          rank2classes, deep-transformations,
                          text, time >= 1.9.1 && < 1.15, ca-province-codes,
-                         tasty >= 0.7, tasty-golden ^>=2.3,
+                         tasty >= 0.7, tasty-golden ^>=2.3, tasty-hunit ^>= 0.10,
                          canadian-income-tax
     hs-source-dirs:      test
     main-is:             Regression.hs
+    other-modules:       Paths_canadian_income_tax
+    autogen-modules:     Paths_canadian_income_tax
     GHC-options:         -Wno-incomplete-uni-patterns

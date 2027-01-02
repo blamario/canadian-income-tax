@@ -5,7 +5,8 @@
 {-# LANGUAGE OverloadedRecordDot #-}
 {-# LANGUAGE OverloadedStrings #-}
 
-module Tax.Canada.Province.MB (MB428, formFileNames, fixMB428, fixReturns, mb428Fields, returnFields, t1Fields) where
+module Tax.Canada.Province.MB (MB428, formFileNames, fixMB428, fixReturns, mb428Fields, mb428Labels, returnFields,
+                               t1Fields) where
 
 import qualified Rank2
 
@@ -28,6 +29,7 @@ import Tax.Canada.Province.MB.MB428.Types qualified as MB.Page2 (Page2(..))
 import Tax.Canada.Province.MB.MB428.Types (MB428 (MB428))
 import Tax.Canada.Province.MB.MB428.Fix (fixMB428)
 import Tax.Canada.Province.MB.MB428.FieldNames (mb428Fields)
+import Tax.Canada.Province.MB.MB428.FieldLabels (mb428Labels)
 
 import Tax.Canada.Shared(MedicalExpenses(..), BaseCredit(..))
 import Tax.FDF (FieldConst, within)

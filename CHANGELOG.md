@@ -10,6 +10,17 @@
   appearance streams of the rewritten fields, so viewers redraw them from the
   written values.
 * Requires forms-data-format 0.4 or newer.
+* Added the `FieldLabel` type and the `formLabels` function to `Tax.FDF`, and
+  the labels of every PDF form's fields, read from the tooltips the form's
+  author gave them and kept in records shaped like the records of the fields'
+  paths: `t1LabelsForProvince` and `formLabelsForProvince`, and the provincial
+  forms' `on428Labels`, `on479Labels`, `ab428Labels`, `bc428Labels`,
+  `bc479Labels`, and `mb428Labels`.  A label holds the numbers of the lines
+  the form prints beside the field, the rest of the tooltip's text, and the
+  texts of the options of a field of several.  The `generate-field-labels`
+  executable regenerates the `FieldLabels` modules from the PDFs in
+  `data/pdf`, and the regression suite checks that they are up to date.
+
 ## 2025.1
 
 * Breaking changes to the library:

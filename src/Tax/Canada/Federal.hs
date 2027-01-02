@@ -15,7 +15,7 @@
 -- | The federal income tax forms
 
 module Tax.Canada.Federal (InputForms, Forms(..), loadInputForms, fixFederalForms, examine,
-                           formFieldsForProvince, formFileNames, relevantFormKeys) where
+                           formFieldsForProvince, formLabelsForProvince, formFileNames, relevantFormKeys) where
 
 import Control.Applicative ((<|>))
 import Data.CAProvinceCodes qualified as Province
@@ -55,7 +55,12 @@ import Tax.Canada.Federal.Schedule11 (Schedule11(page1), Page1(line5_trainingCla
 import Tax.Canada.FormKey (FormKey)
 import Tax.Canada.FormKey qualified as FormKey
 import Tax.Canada.T1 qualified as T1
-import Tax.Canada.T1 (fixT1, t1FieldsForProvince)
+import Tax.Canada.Federal.Schedule6.FieldLabels (schedule6Labels)
+import Tax.Canada.Federal.Schedule7.FieldLabels (schedule7Labels)
+import Tax.Canada.Federal.Schedule8.FieldLabels (schedule8Labels)
+import Tax.Canada.Federal.Schedule9.FieldLabels (schedule9Labels)
+import Tax.Canada.Federal.Schedule11.FieldLabels (schedule11Labels)
+import Tax.Canada.T1 (fixT1, t1FieldsForProvince, t1LabelsForProvince)
 import Tax.Canada.T1.Types (T1(page3, page4, page5, page6, page7, page8),
                             Page3(line_10100_EmploymentIncome, line_10120_Commissions, line_12200_PartnershipIncome,
                                   line29_sum),
@@ -74,7 +79,7 @@ import Tax.Canada.T1.Types (T1(page3, page4, page5, page6, page7, page8),
 import Tax.Canada.T4 (T4, T4Slip(box16_employeeCPP, box26_pensionableEarnings))
 import Tax.Canada.T4 qualified as T4
 import Tax.Canada.Shared (Message, SubCalculation(result))
-import Tax.FDF (FieldConst, load, within)
+import Tax.FDF (FieldConst, FieldLabel, load, within)
 import Tax.Util (fixEq, totalOf)
 
 -- | All supported federal input forms, not to be filled in
@@ -204,6 +209,16 @@ formFieldsForProvince p = Forms{
   schedule8 = within (Text.pack $ show FormKey.Schedule8) Rank2.<$> schedule8Fields,
   schedule9 = within (Text.pack $ show FormKey.Schedule9) Rank2.<$> schedule9Fields,
   schedule11 = within (Text.pack $ show FormKey.Schedule11) Rank2.<$> schedule11Fields}
+
+-- | The labels of the fields of the federal forms for the given province
+formLabelsForProvince :: Province.Code -> Forms FieldLabel
+formLabelsForProvince p = Forms{
+  t1 = t1LabelsForProvince p,
+  schedule6 = schedule6Labels,
+  schedule7 = schedule7Labels,
+  schedule8 = schedule8Labels,
+  schedule9 = schedule9Labels,
+  schedule11 = schedule11Labels}
 
 -- | A map of standard file paths, without the common suffix and extension, of all supported federal schedule forms.
 formFileNames :: Map FormKey Text

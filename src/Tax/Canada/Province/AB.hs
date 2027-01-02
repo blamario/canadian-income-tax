@@ -5,7 +5,7 @@
 {-# LANGUAGE OverloadedRecordDot #-}
 {-# LANGUAGE OverloadedStrings #-}
 
-module Tax.Canada.Province.AB (AB428, ab428Fields, formFileNames, fixAB428, fixReturns, returnFields, t1Fields) where
+module Tax.Canada.Province.AB (AB428, ab428Fields, ab428Labels, formFileNames, fixAB428, fixReturns, returnFields, t1Fields) where
 
 import Data.CAProvinceCodes (Code(AB))
 import Data.Map (Map, fromList)
@@ -27,6 +27,7 @@ import Tax.Canada.Province.AB.AB428.Types qualified as AB.Page2 (Page2(..))
 import Tax.Canada.Province.AB.AB428.Types (AB428 (AB428))
 import Tax.Canada.Province.AB.AB428.Fix (fixAB428)
 import Tax.Canada.Province.AB.AB428.FieldNames (ab428Fields)
+import Tax.Canada.Province.AB.AB428.FieldLabels (ab428Labels)
 
 import Tax.Canada.Shared(MedicalExpenses(..), BaseCredit(..))
 import Tax.FDF (FieldConst, within)

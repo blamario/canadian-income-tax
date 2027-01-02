@@ -9,7 +9,7 @@
 -- territories. Therefore they share the same 'T1' form type and the same 'fixT1' completion function, but field
 -- paths are separately provided by 't1FieldsForProvince'.
 module Tax.Canada.T1 (examine, fixT1, fileNameForProvince, formPrefixForProvince, t1FieldsForProvince,
-                      module Tax.Canada.T1.Types) where
+                      t1LabelsForProvince, module Tax.Canada.T1.Types) where
 
 import Data.CAProvinceCodes qualified as Province
 import Control.Monad (guard)
@@ -18,7 +18,7 @@ import Data.Maybe (catMaybes, fromMaybe, isJust, isNothing)
 import Data.Text (Text)
 import Data.Text qualified as Text
 
-import Tax.FDF (FieldConst)
+import Tax.FDF (FieldConst, FieldLabel)
 import Tax.Canada.FormKey qualified as FormKey
 import Tax.Canada.Shared(Message(..), Severity(..), overLimitMessage)
 import Tax.Canada.T1.Types
@@ -32,6 +32,15 @@ import Tax.Canada.T1.FieldNames.NU qualified as NU
 import Tax.Canada.T1.FieldNames.ON qualified as ON
 import Tax.Canada.T1.FieldNames.QC qualified as QC
 import Tax.Canada.T1.FieldNames.YT qualified as YT
+import Tax.Canada.T1.FieldLabels.AB qualified as AB.Labels
+import Tax.Canada.T1.FieldLabels.BC qualified as BC.Labels
+import Tax.Canada.T1.FieldLabels.NB qualified as NB.Labels
+import Tax.Canada.T1.FieldLabels.NL qualified as NL.Labels
+import Tax.Canada.T1.FieldLabels.NT qualified as NT.Labels
+import Tax.Canada.T1.FieldLabels.NU qualified as NU.Labels
+import Tax.Canada.T1.FieldLabels.ON qualified as ON.Labels
+import Tax.Canada.T1.FieldLabels.QC qualified as QC.Labels
+import Tax.Canada.T1.FieldLabels.YT qualified as YT.Labels
 
 -- | Reports summary and potential problems from input and output T1 forms
 -- | Given the original and filled-in federal forms, return a list of observations for the user
@@ -132,3 +141,20 @@ t1FieldsForProvince = memoize $ \case
    Province.QC -> QC.t1Fields
    Province.SK -> AB.t1Fields
    Province.YT -> YT.t1Fields
+
+-- | The labels of the T1 form fields for the given province, from the T1 form of its PDF
+t1LabelsForProvince :: Province.Code -> T1 FieldLabel
+t1LabelsForProvince = memoize $ \case
+   Province.AB -> AB.Labels.t1Labels
+   Province.BC -> BC.Labels.t1Labels
+   Province.MB -> NB.Labels.t1Labels
+   Province.NB -> NB.Labels.t1Labels
+   Province.NL -> NL.Labels.t1Labels
+   Province.NS -> NB.Labels.t1Labels
+   Province.NT -> NT.Labels.t1Labels
+   Province.NU -> NU.Labels.t1Labels
+   Province.ON -> ON.Labels.t1Labels
+   Province.PE -> NB.Labels.t1Labels
+   Province.QC -> QC.Labels.t1Labels
+   Province.SK -> NB.Labels.t1Labels
+   Province.YT -> YT.Labels.t1Labels
