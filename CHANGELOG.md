@@ -1,5 +1,15 @@
 # Revision history for `canadian-income-tax`
 
+## Unreleased
+
+* The `complete-canadian-taxes` and `serve-canadian-taxes` executables fill
+  the PDF forms with the `Text.FDF.PDF` module of forms-data-format instead of
+  invoking `pdftk` as an external process: the web service keeps no temporary
+  files, filled documents are incremental updates rather than full rewrites,
+  and the AcroForm is rewritten without `/XFA` and without the stale
+  appearance streams of the rewritten fields, so viewers redraw them from the
+  written values.
+* Requires forms-data-format 0.4 or newer.
 ## 2025.1
 
 * Breaking changes to the library:
